@@ -1,0 +1,12 @@
+services:
+  web:
+    image: nginx:stable-alpine
+    container_name: atividade-10-12
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:12320:80"
+    volumes:
+      - type: bind
+        source: "./Aquecimento · revisão da aula 02.html"
+        target: /usr/share/nginx/html/index.html
+        read_only: true
