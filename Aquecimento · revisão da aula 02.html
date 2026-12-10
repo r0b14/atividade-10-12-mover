@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aquecimento · revisão da aula 02</title>
+<meta name="claude:search" content="Atividade de aquecimento interativa e individual para revisar vibração como indicador de condição de máquinas. O aluno percorre estações curtas com resumo, experimentos interativos (aliasing, FFT, frequências de rolamento, envelope, ordens) e perguntas com correção imediata, e ao final copia seu placar. Visual de painel de laboratório, azul profundo com destaque magenta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de aula técnica, direta, encorajadora — "mesa de ensaio" de um laboratório de vibrações
+   IDEA: um analisador de vibração de bancada: cada estação é um canal medido, com tela, leitura e veredito
+   PICTURE: um sinal de acelerômetro rodando ao vivo no topo, com impactos de rolamento marcados
+   COLOUR and TYPE: azul oxford dominante, painéis brancos, magenta para o que importa; Red Hat Display/Text/Mono
+   LAYOUT: faixa azul com sinal e placar; trilha de estações; estações em coluna com experimento + perguntas */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#070f26);--panel:light-dark(#ffffff,#0e1838);--ink:light-dark(#0b1f4b,#e6ebf7);--soft:light-dark(#4a5a80,#a4b0d0);--line:light-dark(#d5dcec,#24305a);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0b7a64,#3fd0ad);--trace:light-dark(#0b1f4b,#9fc2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.fig{position:relative;min-height:220px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:76px;scroll-behavior:smooth}
+.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:900;letter-spacing:-.01em}
+.hero p{color:#c9d3ef;max-width:52ch;margin:14px 0 0}
+.when{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.when span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:14.5px;white-space:nowrap}
+.when b{color:#ff6fa3}
+.scope{background:#06122f;border:1px solid #263a72;border-radius:14px;overflow:hidden}
+.scope .fig{min-height:230px}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #263a72}
+.readout div{padding:12px 16px;border-inline-start:1px solid #263a72}.readout div:first-child{border:0}
+.readout small{display:block;color:#8fa0cc;font-size:13px}
+.readout strong{font:700 clamp(22px,3vw,30px) "Red Hat Display",sans-serif;white-space:nowrap}
+.scope-cap{font-size:13px;color:#8fa0cc;padding:8px 16px 0}
+.track{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--band) 96%,transparent);backdrop-filter:blur(6px);margin-top:clamp(24px,4vw,48px)}
+.track nav{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto}
+.track a{color:#dfe6fa;text-decoration:none;font-size:14.5px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);white-space:nowrap;display:flex;gap:7px;align-items:center;min-height:40px}
+.track a i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);flex:none}
+.track a.done i{background:#3fd0ad}.track a.part i{background:#ff6fa3}
+.track a:focus-visible{outline:2px solid #ff6fa3;outline-offset:2px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Aquecimento: a aula 02 em 10 estações</h1>
+      <p>Entre quando chegar e comece por qualquer estação. Cada uma tem um resumo curto, um experimento opcional e perguntas com correção na hora. Às <b style="color:#fff">18:50</b> a aula 09 começa, e comentamos as perguntas que a turma mais errou.</p>
+      <div class="when">
+        <span>Só as perguntas: <b>≈ 25 min</b></span>
+        <span>Com os experimentos: <b>≈ 45 min</b></span>
+        <span>Seu progresso fica salvo neste navegador</span>
+      </div>
+    </div>
+    <div class="scope">
+      <div class="scope-cap">Acelerômetro num mancal com defeito na pista externa · fr = 30 Hz · BPFO = 108 Hz (sinal simulado)</div>
+      <div class="fig"><canvas id="hero"></canvas></div>
+      <div class="readout">
+        <div><small>Acertos</small><strong id="rScore">0</strong></div>
+        <div><small>Respondidas</small><strong id="rDone">0 / 26</strong></div>
+        <div><small>Estações completas</small><strong id="rSt">0 / 10</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="track"><nav class="scroll" id="nav"></nav></div>
+</header>
+
+<style>
+main{padding-top:8px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,36px);margin:0 auto 22px;max-width:1180px}
+.st header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:14px}
+.st h2{font-size:clamp(26px,3.2vw,34px);font-weight:700}
+.st .tm{color:var(--soft);font-size:14.5px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.recap p{margin:0 0 10px;max-width:68ch}.recap ul{margin:0 0 10px;padding-inline-start:20px}.recap li{margin-bottom:5px}
+.eq{font-family:"Red Hat Mono",monospace;background:color-mix(in srgb,var(--band) 7%,transparent);border-radius:8px;padding:8px 12px;display:inline-block;margin:4px 0 10px;font-size:15.5px}
+.lab{border:1px dashed var(--line);border-radius:12px;padding:16px;margin-top:6px}
+.lab h3{font-size:18px;margin-bottom:4px}.lab .hint{color:var(--soft);font-size:14.5px;margin:0 0 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}
+.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:min(260px,60vw);accent-color:var(--acc);height:32px}
+input[type=number],select{font:16px "Red Hat Text",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:44px}
+input[type=number]{width:92px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:500 15px "Red Hat Text",sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true]{background:#2a3d78}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:#2a3d78}}
+.chart{min-height:210px;margin-top:6px}
+.big{font:700 clamp(20px,2.6vw,26px) "Red Hat Display",sans-serif;white-space:nowrap}
+.note{font-size:14.5px;color:var(--soft)}
+svg text{font:12.5px "Red Hat Text",sans-serif;fill:var(--soft)}
+svg .lbl{fill:var(--ink);font-weight:700}svg .accl{fill:var(--acc);font-weight:700}
+</style>
+
+<style>
+.qs{margin-top:22px;display:grid;gap:14px}
+.q{border-top:1px solid var(--line);padding-top:14px}
+.q p.qt{margin:0 0 10px;font-weight:500}
+.q p.qt b.n{font-family:"Red Hat Mono",monospace;color:var(--acc);margin-inline-end:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:15.5px "Red Hat Text",sans-serif;text-align:start;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;max-width:100%}
+.opts button:hover:not(:disabled){border-color:var(--ink)}
+.opts button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.opts button:disabled{cursor:default}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--panel))}
+.opts button.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
+.why{margin:10px 0 0;padding:10px 14px;border-radius:10px;font-size:15px;background:color-mix(in srgb,var(--band) 6%,transparent)}
+.why b{color:var(--ok)}.why.bad b{color:var(--acc)}
+</style>
+<main class="band" id="main"></main>
+
+<style>
+.fin{background:var(--band);color:#fff}
+.fin .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:760px){.fin .wrap{grid-template-columns:minmax(0,1fr)}}
+.fin h2{font-size:clamp(28px,3.6vw,40px)}
+.fin p{color:#c9d3ef}
+.paste{background:#06122f;border:1px solid #263a72;border-radius:12px;padding:16px;font:16px "Red Hat Mono",monospace;color:#fff;overflow-wrap:anywhere;user-select:all}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btns button{font:700 15.5px "Red Hat Text",sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;cursor:pointer;border:0;background:var(--acc);color:#fff}
+.btns button.ghost{background:transparent;border:1px solid rgba(255,255,255,.35)}
+.btns button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.refs{font-size:14px;color:#9fb0da;margin-top:18px}
+</style>
+<section class="band fin" id="fim">
+  <div class="wrap">
+    <div>
+      <h2>Terminou? Mande seu placar no chat do Meet</h2>
+      <p>Copie a linha ao lado e cole no chat. Ela traz só seu placar e os números das perguntas que você errou. Com isso, às 18:50 comentamos as perguntas que a turma mais errou.</p>
+      <p class="refs">Base: aula 02 (19/11/2026) e Randall, <i>Vibration-based Condition Monitoring</i>, 2. ed., Wiley, 2021, cap. 1, 2, 4, 5 e 9. Todos os sinais desta página são simulados.</p>
+    </div>
+    <div>
+      <div class="paste" id="paste"></div>
+      <div class="btns">
+        <button id="copy">Copiar para o chat</button>
+        <button class="ghost" id="reset">Recomeçar do zero</button>
+      </div>
+      <p id="copyMsg" class="note" style="color:#c9d3ef" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+/* ---------- dados das estações ---------- */
+const ST=[
+{id:'manutencao',t:'Manutenção',tm:'≈ 3 min',
+recap:`<p>Três estratégias: <b>corretiva</b> (operar até quebrar), <b>preventiva</b> (trocar pelo calendário) e <b>preditiva</b> (agir pela condição medida).</p>
+<p>O monitoramento tem três tarefas, e cada uma pede um tipo de ML:</p>
+<ul><li><b>Detectar</b>: houve mudança? → detecção de anomalias (aula 11)</li><li><b>Diagnosticar</b>: qual falha? → classificação (aulas 04–08)</li><li><b>Prognosticar</b>: quanto tempo resta? → regressão / tendência</li></ul>`,
+qs:[
+{q:'Trocar o óleo a cada 10 mil km é manutenção…',o:['Corretiva','Preventiva','Preditiva'],a:1,w:'Preventiva: a troca segue a quilometragem, não a condição medida do óleo.'},
+{q:'Qual das três tarefas vira um problema de regressão?',o:['Detecção','Diagnóstico','Prognóstico'],a:2,w:'Prognóstico: a saída é um número, como a vida útil remanescente (RUL). Detecção usa anomalias e diagnóstico usa classificação.'},
+{q:'Por que a preventiva por calendário joga fora muitos rolamentos bons?',o:['Porque a vida dos rolamentos é muito dispersa: a média chega a 2–3× a mínima','Porque rolamentos não podem ser inspecionados','Porque a temperatura do rolamento sobe logo no início da vida'],a:0,w:'O intervalo é escolhido para que só 1–2% falhem antes da troca. Como a dispersão é grande, a maioria duraria 2 a 3 vezes mais.'}]},
+{id:'caminho',t:'Fonte × caminho',tm:'≈ 3 min',
+recap:`<p>O sensor não mede só a falha. Ele mede a falha (<b>fonte</b>) filtrada por tudo que a vibração atravessa até chegar a ele (<b>caminho</b>): estrutura, mancal, fixação do sensor.</p>
+<span class="eq">X(f) = S(f) · H(f)  →  em dB: X = S + H</span>
+<p>A pergunta do diagnóstico é: a mudança no espectro veio da fonte ou do caminho?</p>`,
+qs:[
+{tf:1,q:'A vibração medida depende só da fonte da falha.',a:1,w:'Falso. Medido = fonte × caminho: trocar o ponto ou a fixação do sensor muda o caminho e muda o dado.'},
+{q:'Você trocou a fixação do acelerômetro de parafuso para base magnética, e os picos acima de 5 kHz mudaram. A mudança veio…',o:['Da fonte: a falha piorou','Do caminho: a ressonância montada do sensor mudou'],a:1,w:'Do caminho. A fixação muda a ressonância montada do acelerômetro. Por isso a fixação deve ser padronizada.'}]},
+{id:'aquisicao',t:'Grandeza e aquisição',tm:'≈ 5 min',lab:'grandeza',
+recap:`<p>Deslocamento, velocidade e aceleração são a mesma vibração vista de três jeitos. Integrar divide pela frequência:</p>
+<span class="eq">v = a / (2πf)  ·  d = v / (2πf)</span>
+<p>A aceleração realça as altas frequências (impactos, rolamentos, engrenagens). O deslocamento realça as baixas (desbalanceamento em máquinas lentas).</p>
+<p><b>Nyquist:</b> amostre a <span class="mono">fs &gt; 2·fmáx</span> e use filtro antialiasing. Abaixo disso, uma frequência alta “se disfarça” de baixa.</p>`,
+qs:[
+{tf:1,q:'Integrar a aceleração realça as baixas frequências.',a:0,w:'Verdadeiro. Integrar divide por 2πf: as baixas frequências ganham peso em velocidade e deslocamento.'},
+{tf:1,q:'Para analisar até 5 kHz, basta amostrar a 5 kHz.',a:1,w:'Falso. É preciso amostrar acima de 10 kHz, com filtro antialiasing antes do conversor A/D.'},
+{q:'Um defeito de rolamento gera choques que excitam ressonâncias de alguns kHz. Qual grandeza mostra isso melhor?',o:['Deslocamento','Velocidade','Aceleração'],a:2,w:'Aceleração: ela cresce com 2πf, então os componentes de alta frequência se destacam.'}]},
+{id:'fft',t:'Do tempo à frequência',tm:'≈ 3 min',lab:'fft',
+recap:`<p>A FFT separa o que o sinal no tempo mistura. Cada componente periódico vira um pico na sua frequência, e a altura do pico mostra quanto daquele componente existe.</p>
+<p>No diagnóstico, o que mais importa é <b>onde</b> estão os picos e <b>como mudam</b> ao longo do tempo.</p>`,
+qs:[
+{q:'No experimento, ligue só 25 Hz e 50 Hz. O pico de 50 Hz fica menor que o de 25 Hz. O que isso indica?',o:['Que existe menos do componente de 50 Hz no sinal','Que o componente de 50 Hz é ruído','Que houve aliasing'],a:0,w:'A altura do pico é a amplitude daquele componente. No experimento, 25 Hz tem amplitude 1,0 e 50 Hz tem 0,6.'}]},
+{id:'assinaturas',t:'Cada falha tem a sua frequência',tm:'≈ 5 min',lab:'rolamento',
+recap:`<ul><li><b>1X</b>: desbalanceamento, na direção radial. A força cresce com o quadrado da rotação.</li>
+<li><b>2X</b> e harmônicos: desalinhamento (também na axial), eixo empenado, folgas.</li>
+<li><b>GMF = z · fr</b>: engrenamento. Um dente danificado ou excentricidade gera bandas laterais em ±fr.</li>
+<li><b>BPFO, BPFI, FTF, BSF</b>: rolamentos. Dependem da geometria e da rotação, e o escorregamento real é de 1–2%.</li></ul>`,
+qs:[
+{q:'Engrenagem de 23 dentes num eixo a 30 Hz, com um dente danificado. Onde aparecem o engrenamento e as primeiras bandas laterais?',o:['690 Hz, com bandas em 660 e 720 Hz','690 Hz, com bandas em 667 e 713 Hz','53 Hz, com bandas em 23 e 83 Hz'],a:0,w:'GMF = 23 × 30 = 690 Hz. O dano modula a amplitude uma vez por volta, então as bandas ficam a ±fr = ±30 Hz.'},
+{tf:1,q:'A BPFO de um rolamento é um múltiplo inteiro da rotação.',a:1,w:'Falso. Com os valores-padrão da calculadora, BPFO = 3,6 × fr. Ela depende da geometria, e por isso não se confunde com os harmônicos da rotação.'},
+{q:'O desbalanceamento gera 1X. Se a rotação dobra, a força de desbalanceamento…',o:['Dobra','Fica 4 vezes maior','Não muda'],a:1,w:'A força centrífuga é m·e·ω². Com o dobro da rotação, a força fica 2² = 4 vezes maior.'}]},
+{id:'envelope',t:'Impactos e envelope',tm:'≈ 5 min',lab:'envelope',
+recap:`<p>Um defeito de rolamento gera choques. Cada choque excita uma ressonância de alta frequência, e essa “montanha” no espectro direto não mostra a taxa de choques.</p>
+<p>Para achar a taxa: <b>filtrar</b> em torno da ressonância, <b>extrair o envelope</b> e calcular o espectro do envelope. Nele aparecem a BPFO ou a BPFI e seus harmônicos.</p>
+<p>Na <b>pista interna</b>, o defeito gira com o eixo e entra e sai da zona de carga a cada volta. Por isso os choques são modulados em fr, e aparecem bandas laterais.</p>`,
+qs:[
+{q:'Espectro do envelope com pico em 162 Hz e bandas laterais a ±30 Hz (fr = 30 Hz). Onde está o defeito?',o:['Pista externa','Pista interna','Gaiola'],a:1,w:'Pista interna: 162 Hz é a BPFI deste rolamento, e as bandas em ±fr vêm da passagem do defeito pela zona de carga a cada volta.'},
+{q:'Por que filtrar em torno da ressonância antes de extrair o envelope?',o:['Porque lá os choques se destacam do 1X e de outras fontes de baixa frequência','Para eliminar o 1X, que é sempre uma falha','Para aumentar a taxa de amostragem'],a:0,w:'Na faixa da ressonância, a energia vem quase só dos choques. Fora dela, as fontes de baixa frequência dominam.'}]},
+{id:'veiculo',t:'E no veículo?',tm:'≈ 5 min',lab:'ordens',
+recap:`<p>No veículo, a rotação muda o tempo todo. Em <b>hertz</b>, os picos andam quando a rotação muda. Em <b>ordens</b> (múltiplos da rotação), eles ficam parados. Por isso é obrigatório registrar a rotação junto com a vibração.</p>
+<p>No <b>motor 4 tempos</b>, o ciclo leva duas voltas (720°): frequência de ciclo = rotação / 2. Uma falha de ignição apaga ou enfraquece o evento de um cilindro.</p>`,
+qs:[
+{tf:1,q:'Em ordens, os picos ficam no lugar quando a rotação muda.',a:0,w:'Verdadeiro. Ordem = frequência ÷ rotação. O engrenamento do experimento é sempre a ordem 23.'},
+{q:'Motor 4 tempos a 3000 rpm. Qual é a frequência de ciclo?',o:['25 Hz','50 Hz','100 Hz'],a:0,w:'3000 rpm = 50 Hz de rotação. O ciclo leva 2 voltas, então 50 / 2 = 25 Hz.'},
+{tf:1,q:'Uma bucha folgada aparece mais no paralelepípedo do que no carro levantado no macaco.',a:0,w:'Verdadeiro. Sem contato com o piso, não há inversão de carga na bucha, e a folga não se manifesta.'},
+{tf:1,q:'Se a ECU não registrou nenhum código de falha (DTC), não há falha mecânica.',a:1,w:'Falso. A maioria dos defeitos mecânicos não gera código na ECU.'}]},
+{id:'severidade',t:'Severidade e tendência',tm:'≈ 3 min',
+recap:`<p>A variação importa mais que o valor absoluto (ISO 20816-1). Regra prática:</p>
+<ul><li><b>+6 a 8 dB</b>: mudança significativa (6 dB ≈ 2× em amplitude)</li><li><b>+20 dB</b>: 10× em amplitude, situação séria</li></ul>
+<span class="eq">ΔdB = 20 · log10(A₂ / A₁)</span>
+<p>Extrapolar a tendência estima o prazo para o reparo.</p>`,
+qs:[
+{tf:1,q:'Subir 20 dB na tendência de vibração é sinal sério.',a:0,w:'Verdadeiro. 20 dB = 10× em amplitude.'},
+{q:'A vibração foi de 0,5 para 1,0 mm/s. Quanto subiu, e isso é relevante?',o:['≈ +3 dB, irrelevante','≈ +6 dB, já é mudança significativa','≈ +20 dB, situação séria'],a:1,w:'20 · log10(2) ≈ 6 dB. Pela regra prática, 6–8 dB já merece atenção.'}]},
+{id:'dados',t:'Do sinal ao dado',tm:'≈ 3 min',
+recap:`<p>O sinal bruto tem pontos demais para poucos exemplos. Por isso calculamos <b>atributos</b>: RMS (energia), pico (choques isolados), fator de crista = pico/RMS e curtose (impulsividade). A aula 09 de hoje aprofunda esse assunto.</p>
+<p>Cada janela do sinal vira uma linha da tabela. Cuidado: janelas do mesmo ensaio são parecidas e não devem ser espalhadas entre treino e teste.</p>`,
+qs:[
+{q:'Quanto vale aproximadamente a curtose de um ruído gaussiano?',o:['0','1','3'],a:2,w:'Cerca de 3 (curtose “de Pearson”, como no simulador). Impactos levam a curtose bem acima de 3.'},
+{q:'Janelas do mesmo ensaio no treino e no teste levam a…',o:['Um resultado otimista demais: vazamento','Um resultado pessimista demais','Nenhum efeito, desde que as janelas sejam curtas'],a:0,w:'Vazamento: o modelo “decora” o ensaio, e a acurácia de teste fica otimista demais.'}]},
+{id:'desafio',t:'Desafio final: qual é a falha?',tm:'≈ 5 min',lab:'desafio',
+recap:`<p>Quatro espectros sem rótulo, todos com rotação fr = 30 Hz. Para cada um, escolha a condição. O espectro D <b>não</b> é o espectro direto: é o espectro do envelope.</p>`,qs:[]}
+];
+const DES=[{k:'A',a:0},{k:'B',a:1},{k:'C',a:2},{k:'D',a:3}];
+const DOPT=['Desbalanceamento','Desalinhamento','Engrenagem com dente danificado','Rolamento, pista externa','Rolamento, pista interna'];
+const DWHY=['Pico isolado em 1X (30 Hz), com harmônicos fracos.','2X maior que 1X, com 3X presente.','Engrenamento em 690 Hz = 23 × 30 Hz, com bandas laterais a ±30 Hz.','Envelope com 108 Hz e harmônicos: é a BPFO. Sem bandas laterais, então pista externa.'];
+
+/* numeração global */
+let N=0;ST.forEach(s=>s.qs.forEach(q=>{q.n=++N;q.id=s.id+'-'+q.n;if(q.tf)q.o=['Verdadeiro','Falso']}));
+DES.forEach(d=>{d.n=++N;d.id='desafio-'+d.k});
+const TOTAL=N;
+
+/* estado salvo */
+const KEY='aquec-aula02-v1';let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- render ---------- */
+const labs={
+grandeza:`<div class="lab"><h3>Experimento: a mesma vibração em três grandezas</h3><p class="hint">Velocidade fixa em 1 mm/s. Mude a frequência e veja o deslocamento e a aceleração.</p>
+<div class="ctl"><label>f <input type="range" id="gF" min="0" max="100" value="40"></label><span class="big" id="gFv"></span></div>
+<div id="gBars"></div><p class="note">Barras em escala logarítmica.</p></div>
+<div class="lab"><h3>Experimento: aliasing</h3><p class="hint">Um seno de 120 Hz (linha cheia) amostrado a fs (pontos). A linha tracejada é o que o sistema “enxerga”.</p>
+<div class="ctl"><label>fs <input type="range" id="aFs" min="60" max="600" value="400" step="10"></label><span class="big" id="aFv"></span></div>
+<div class="fig chart"><svg id="aSvg"></svg></div><p class="note" id="aMsg" aria-live="polite"></p></div>`,
+fft:`<div class="lab"><h3>Experimento: somar senos e olhar o espectro</h3><p class="hint">Ligue e desligue os componentes. Amplitudes: 25 Hz = 1,0 · 50 Hz = 0,6 · 120 Hz = 0,4.</p>
+<div class="ctl"><label><input type="checkbox" id="f25" checked> 25 Hz</label><label><input type="checkbox" id="f50" checked> 50 Hz</label><label><input type="checkbox" id="f120" checked> 120 Hz</label><label><input type="checkbox" id="fN" checked> ruído</label></div>
+<div class="fig chart"><svg id="fT"></svg></div><div class="fig chart"><svg id="fS"></svg></div></div>`,
+rolamento:`<div class="lab"><h3>Calculadora: frequências do rolamento</h3><p class="hint">Valores da aula 02: n = 9 esferas, d/D = 0,2, φ = 0°, fr = 30 Hz.</p>
+<div class="ctl"><label>n <input type="number" id="bN" value="9" min="3" max="40"></label><label>d/D <input type="number" id="bR" value="0.2" step="0.01" min="0.05" max="0.5"></label><label>φ (°) <input type="number" id="bP" value="0" min="0" max="45"></label><label>fr (Hz) <input type="number" id="bF" value="30" min="1" max="200"></label></div>
+<div id="bOut"></div><p class="note">BPFO = (n·fr/2)(1 − (d/D)cos φ) · BPFI = (n·fr/2)(1 + (d/D)cos φ) · FTF = (fr/2)(1 − (d/D)cos φ) · BSF = (D·fr/2d)(1 − ((d/D)cos φ)²)</p></div>`,
+envelope:`<div class="lab"><h3>Experimento: achar o rolamento no ruído</h3><p class="hint">Sinal simulado: 1X em 30 Hz, ruído e choques que excitam uma ressonância de 3 kHz.</p>
+<div class="ctl"><span class="seg" id="eD"><button data-v="o" aria-pressed="true">Pista externa</button><button data-v="i" aria-pressed="false">Pista interna</button></span>
+<span class="seg" id="eV"><button data-v="t" aria-pressed="true">Tempo</button><button data-v="s" aria-pressed="false">Espectro direto</button><button data-v="e" aria-pressed="false">Envelope</button></span></div>
+<div class="fig chart" style="min-height:240px"><svg id="eSvg"></svg></div><p class="note" id="eMsg"></p></div>`,
+ordens:`<div class="lab"><h3>Experimento: hertz ou ordens?</h3><p class="hint">Caixa com engrenagem de 23 dentes. Mude a rotação e compare os dois eixos.</p>
+<div class="ctl"><label>rotação <input type="range" id="oR" min="600" max="4800" step="60" value="1800"></label><span class="big" id="oRv"></span>
+<span class="seg" id="oU"><button data-v="hz" aria-pressed="true">Hertz</button><button data-v="or" aria-pressed="false">Ordens</button></span></div>
+<div class="fig chart"><svg id="oSvg"></svg></div></div>`,
+desafio:`<div id="dGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px"></div>`
+};
+const qHTML=q=>`<div class="q" id="q-${q.id}"><p class="qt"><b class="n">${q.n}</b>${q.tf?'Verdadeiro ou falso: ':''}${q.q}</p>
+<div class="opts">${q.o.map((o,i)=>`<button data-q="${q.id}" data-i="${i}">${o}</button>`).join('')}</div><div class="whyBox"></div></div>`;
+document.getElementById('main').innerHTML=ST.map(s=>`<section class="st" id="${s.id}"><header><h2>${s.t}</h2><span class="tm">${s.tm}</span></header>
+${s.lab==='desafio'?`<div class="recap">${s.recap}</div>${labs.desafio}`:`<div class="${s.lab?'cols':''}"><div class="recap">${s.recap}</div>${s.lab?`<div>${labs[s.lab]}</div>`:''}</div>`}
+${s.qs.length?`<div class="qs">${s.qs.map(qHTML).join('')}</div>`:''}</section>`).join('');
+document.getElementById('nav').innerHTML=ST.map(s=>`<a href="#${s.id}" data-s="${s.id}"><i></i>${s.t.replace(': qual é a falha?','')}</a>`).join('')+`<a href="#fim"><i></i>Placar</a>`;
+
+const allQ=ST.flatMap(s=>s.qs);
+function showQ(q){const r=S[q.id];if(r===undefined)return;const box=document.getElementById('q-'+q.id);
+box.querySelectorAll('button').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('right');else if(i===r)b.classList.add('wrong')});
+const ok=r===q.a;const w=box.querySelector('.whyBox');w.innerHTML=`<p class="why ${ok?'':'bad'}"><b>${ok?'Certo.':'Não é essa.'}</b> ${q.w}</p>`}
+document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;
+const q=allQ.find(x=>x.id===b.dataset.q);S[q.id]=+b.dataset.i;save();showQ(q);tally()});
+allQ.forEach(showQ);
+
+/* desafio */
+const dGrid=document.getElementById('dGrid');
+dGrid.innerHTML=DES.map(d=>`<div class="q" id="q-${d.id}" style="border:1px solid var(--line);border-radius:12px;padding:12px">
+<p class="qt"><b class="n">${d.n}</b>Espectro ${d.k}${d.k==='D'?' (envelope)':''}</p><div class="fig" style="min-height:170px"><svg id="dS${d.k}"></svg></div>
+<label style="display:block;margin-top:8px"><span class="note">Condição</span><br><select data-d="${d.id}" style="width:100%"><option value="">Escolha…</option>${DOPT.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></label><div class="whyBox"></div></div>`).join('');
+function showD(d){const r=S[d.id];if(r===undefined)return;const box=document.getElementById('q-'+d.id);const sel=box.querySelector('select');sel.value=r;sel.disabled=true;
+const ok=r===d.a;box.querySelector('.whyBox').innerHTML=`<p class="why ${ok?'':'bad'}"><b>${ok?'Certo.':'Era: '+DOPT[d.a]+'.'}</b> ${DWHY[d.a]}</p>`}
+dGrid.addEventListener('change',e=>{const s=e.target.closest('select[data-d]');if(!s||s.value==='')return;const d=DES.find(x=>x.id===s.dataset.d);S[d.id]=+s.value;save();showD(d);tally()});
+DES.forEach(showD);
+
+/* placar */
+function tally(){let done=0,ok=0;const wrong=[];
+allQ.forEach(q=>{if(S[q.id]!==undefined){done++;if(S[q.id]===q.a)ok++;else wrong.push(q.n)}});
+DES.forEach(d=>{if(S[d.id]!==undefined){done++;if(S[d.id]===d.a)ok++;else wrong.push(d.n)}});
+let stDone=0;ST.forEach(s=>{const ids=s.id==='desafio'?DES.map(d=>d.id):s.qs.map(q=>q.id);const c=ids.filter(i=>S[i]!==undefined).length;
+const a=document.querySelector(`#nav a[data-s="${s.id}"]`);a.classList.toggle('done',c===ids.length);a.classList.toggle('part',c>0&&c<ids.length);if(c===ids.length)stDone++});
+document.getElementById('rScore').textContent=ok;document.getElementById('rDone').textContent=done+' / '+TOTAL;document.getElementById('rSt').textContent=stDone+' / '+ST.length;
+const miss=ST.filter(s=>{const ids=s.id==='desafio'?DES.map(d=>d.id):s.qs.map(q=>q.id);return ids.some(i=>S[i]===undefined)}).length;
+document.getElementById('paste').textContent=`Aquecimento A02 · ${ok}/${TOTAL} acertos · ${done}/${TOTAL} respondidas · errei: ${wrong.length?wrong.join(', '):'nenhuma'}`+(miss?` · faltam ${miss} estações`:'')}
+tally();
+document.getElementById('copy').addEventListener('click',async()=>{const t=document.getElementById('paste').textContent;const m=document.getElementById('copyMsg');
+try{await navigator.clipboard.writeText(t);m.textContent='Copiado. Agora cole no chat do Meet.'}catch(e){m.textContent='Não deu para copiar automaticamente. Selecione a linha acima e copie com Ctrl+C.'}});
+let armed=false;document.getElementById('reset').addEventListener('click',e=>{const m=document.getElementById('copyMsg');
+if(!armed){armed=true;e.target.textContent='Clique de novo para apagar tudo';m.textContent='Isso apaga todas as suas respostas.';setTimeout(()=>{armed=false;e.target.textContent='Recomeçar do zero';m.textContent=''},4000);return}
+S={};save();location.reload()});
+
+/* ---------- ferramentas numéricas ---------- */
+function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+for(let len=2;len<=n;len<<=1){const a=(inv?2:-2)*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const p=i+k,q=p+len/2,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
+if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+function ampSpec(x){const n=x.length,re=Float64Array.from(x),im=new Float64Array(n);fft(re,im);const a=new Float64Array(n/2);for(let k=0;k<n/2;k++)a[k]=2*Math.hypot(re[k],im[k])/n;return a}
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd());
+
+/* gráfico genérico em SVG */
+const FIGS=[];
+function chart(id,fn){const s=document.getElementById(id);const o={s,fn};FIGS.push(o);const ro=new ResizeObserver(()=>draw(o));ro.observe(s);return o}
+function draw(o){const s=o.s,W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const c=o.fn(W);if(!c)return;
+const m={l:14,r:14,t:c.title?26:12,b:40},pw=W-m.l-m.r,ph=H-m.t-m.b;
+const X=v=>m.l+(v-c.x0)/(c.x1-c.x0)*pw,Y=v=>m.t+ph-(v-c.y0)/(c.y1-c.y0)*ph;
+let g=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(Math.max(c.y0,0))}" y2="${Y(Math.max(c.y0,0))}" stroke="var(--line)"/>`;
+const want=W<420?3:6,raw=(c.x1-c.x0)/want,p10=Math.pow(10,Math.floor(Math.log10(raw)));const stp=[1,2,2.5,5,10].map(k=>k*p10).find(k=>k>=raw);
+for(let v=Math.ceil(c.x0/stp)*stp;v<=c.x1*(1+1e-9);v+=stp){const x=X(v);if(x>W-m.r-50&&W<9999&&v<c.x1)continue;g+=`<text x="${x}" y="${H-20}" text-anchor="${v===c.x0?'start':Math.abs(v-c.x1)<1e-9?'end':'middle'}">${(+v.toFixed(2)).toLocaleString('pt-BR')}</text>`}
+g+=`<text x="${W-m.r}" y="${H-3}" text-anchor="end">${c.xl}</text>`;
+if(c.title)g+=`<text x="${m.l}" y="16" class="lbl">${c.title}</text>`;
+(c.marks||[]).forEach(k=>{if(k.x<c.x0||k.x>c.x1)return;g+=`<line x1="${X(k.x)}" x2="${X(k.x)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--acc)" stroke-dasharray="3 4" opacity=".6"/>`;if(k.t)g+=`<text x="${X(k.x)+4}" y="${m.t+12}" class="accl">${k.t}</text>`});
+(c.series||[]).forEach(se=>{const col=se.c||'var(--trace)';
+if(se.stem){g+=`<path d="${se.x.map((x,i)=>`M${X(x).toFixed(1)} ${Y(0).toFixed(1)}V${Y(se.y[i]).toFixed(1)}`).join('')}" stroke="${col}" stroke-width="${se.w||2}"/>`;
+(se.lab||[]).forEach((l,i)=>{if(l)g+=`<text x="${X(se.x[i])}" y="${Y(se.y[i])-5}" text-anchor="middle" class="lbl">${l}</text>`})}
+else if(se.dots){g+=se.x.map((x,i)=>`<circle cx="${X(x)}" cy="${Y(se.y[i])}" r="4" fill="var(--acc)"/>`).join('')}
+else{const step=Math.max(1,Math.floor(se.x.length/(pw*1.5)));let d='';for(let i=0;i<se.x.length;i+=step)d+=(i?'L':'M')+X(se.x[i]).toFixed(1)+' '+Y(se.y[i]).toFixed(1);
+g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${se.w||1.4}" ${se.dash?'stroke-dasharray="5 5"':''}/>`}});
+s.innerHTML=g}
+const redraw=o=>draw(o);
+
+/* ---------- experimento: grandezas ---------- */
+{const r=document.getElementById('gF'),out=document.getElementById('gBars'),fv=document.getElementById('gFv');
+const upd=()=>{const f=10*Math.pow(500,r.value/100);const d=1000/(2*Math.PI*f),a=2*Math.PI*f/1000;
+fv.textContent=Math.round(f).toLocaleString('pt-BR')+' Hz';const pct=v=>Math.max(3,Math.min(100,(Math.log10(v)+2)/4*100));
+const row=(n,v,u,col)=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${n}</span><b class="mono">${v<0.1?v.toFixed(3):v<10?v.toFixed(2):v.toFixed(1)} ${u}</b></div><div style="height:12px;background:var(--line);border-radius:6px"><div style="height:100%;width:${pct(v)}%;background:${col};border-radius:6px"></div></div></div>`;
+out.innerHTML=row('Deslocamento',d,'µm','var(--trace)')+row('Velocidade',1,'mm/s','var(--soft)')+row('Aceleração',a,'m/s²','var(--acc)')};r.addEventListener('input',upd);upd()}
+
+/* ---------- experimento: aliasing ---------- */
+{const r=document.getElementById('aFs'),fv=document.getElementById('aFv'),msg=document.getElementById('aMsg');const f0=120,T=0.05;
+const o=chart('aSvg',W=>{const fs=+r.value;const fa=Math.abs(f0-fs*Math.round(f0/fs));const tx=[],ty=[],ax=[],ay=[],sx=[],sy=[];
+for(let i=0;i<=600;i++){const t=T*i/600;tx.push(t*1000);ty.push(Math.sin(2*Math.PI*f0*t));ay.push(Math.cos(2*Math.PI*fa*t-Math.PI/2)*(Math.sign(f0-fs*Math.round(f0/fs))||1));ax.push(t*1000)}
+for(let t=0;t<=T+1e-9;t+=1/fs){sx.push(t*1000);sy.push(Math.sin(2*Math.PI*f0*t))}
+return{x0:0,x1:T*1000,y0:-1.25,y1:1.25,xl:'tempo (ms)',series:[{x:tx,y:ty,c:'var(--soft)',w:1},{x:ax,y:ay,c:'var(--acc)',dash:1,w:1.6},{x:sx,y:sy,dots:1}]}});
+const upd=()=>{const fs=+r.value;const fa=Math.abs(f0-fs*Math.round(f0/fs));fv.textContent='fs = '+fs+' Hz';
+msg.textContent=fs>2*f0?`fs > 2 × 120 = 240 Hz: o sistema enxerga os 120 Hz corretamente.`:`Aliasing: com fs = ${fs} Hz, os 120 Hz aparecem como ${Math.round(fa)} Hz.`;draw(o)};r.addEventListener('input',upd);upd()}
+
+/* ---------- experimento: FFT ---------- */
+{const fs=1024,n=1024;const noise=Array.from({length:n},()=>gauss()*0.5);
+const sig=()=>{const on={25:fT('f25'),50:fT('f50'),120:fT('f120')},nz=fT('fN');const A={25:1,50:.6,120:.4};
+return Array.from({length:n},(_,i)=>{const t=i/fs;let v=nz?noise[i]:0;for(const f in A)if(on[f])v+=A[f]*Math.sin(2*Math.PI*f*t);return v})};
+function fT(id){return document.getElementById(id).checked}
+let x=sig();
+const t=chart('fT',()=>({x0:0,x1:250,y0:-3,y1:3,xl:'tempo (ms)',title:'Sinal no tempo',series:[{x:Array.from({length:256},(_,i)=>i*1000/fs),y:x.slice(0,256)}]}));
+const s=chart('fS',()=>{const a=ampSpec(x);return{x0:0,x1:200,y0:0,y1:1.15,xl:'frequência (Hz)',title:'Espectro (amplitude)',series:[{x:Array.from({length:201},(_,k)=>k),y:Array.from(a.slice(0,201)),c:'var(--acc)',w:1.6}]}});
+['f25','f50','f120','fN'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{x=sig();draw(t);draw(s)}))}
+
+/* ---------- calculadora de rolamento ---------- */
+{const ids=['bN','bR','bP','bF'],out=document.getElementById('bOut');
+const upd=()=>{const[n,r,p,fr]=ids.map(i=>parseFloat(document.getElementById(i).value));if([n,r,p,fr].some(v=>!isFinite(v))||fr<=0){out.innerHTML='<p class="note">Preencha os quatro campos com números.</p>';return}
+const c=r*Math.cos(p*Math.PI/180);const v={BPFO:n*fr/2*(1-c),BPFI:n*fr/2*(1+c),FTF:fr/2*(1-c),BSF:fr/(2*r)*(1-c*c)};
+const nm={BPFO:'pista externa',BPFI:'pista interna',FTF:'gaiola',BSF:'elemento rolante'};
+out.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0">${Object.keys(v).map(k=>`<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="note">${k} · ${nm[k]}</div><div class="big">${v[k].toLocaleString('pt-BR',{maximumFractionDigits:1})} Hz</div><div class="note mono">${(v[k]/fr).toLocaleString('pt-BR',{maximumFractionDigits:2})} × fr</div></div>`).join('')}</div>`};
+ids.forEach(i=>document.getElementById(i).addEventListener('input',upd));upd()}
+
+/* ---------- experimento: envelope ---------- */
+{const fs=20480,n=8192,fr=30,fn=3000;let def='o',view='t';const cache={};
+function make(d){if(cache[d])return cache[d];seed=d==='o'?11:23;const fd=d==='o'?108:162;const x=new Float64Array(n);
+for(let i=0;i<n;i++){const t=i/fs;x[i]=0.6*Math.sin(2*Math.PI*fr*t)+0.25*gauss()}
+for(let k=0;k*fs/fd<n;k++){const t0=k/fd,i0=Math.round(t0*fs);const A=d==='o'?1:0.15+0.85*0.5*(1+Math.cos(2*Math.PI*fr*t0));
+for(let j=0;j<120&&i0+j<n;j++){const tt=j/fs;x[i0+j]+=A*1.6*Math.exp(-900*tt)*Math.sin(2*Math.PI*fn*tt)}}
+const re=Float64Array.from(x),im=new Float64Array(n);fft(re,im);const df=fs/n;
+for(let k=0;k<n;k++){const f=k*df;if(k===0||k>=n/2||f<2000||f>4000){re[k]=0;im[k]=0}else{re[k]*=2;im[k]*=2}}
+fft(re,im,true);const env=new Float64Array(n);let mu=0;for(let i=0;i<n;i++){env[i]=Math.hypot(re[i],im[i]);mu+=env[i]}mu/=n;for(let i=0;i<n;i++)env[i]-=mu;
+return cache[d]={x,spec:ampSpec(x),envS:ampSpec(env),df,fd}}
+const o=chart('eSvg',()=>{const c=make(def);
+if(view==='t'){const m=Math.round(0.1*fs);return{x0:0,x1:100,y0:-3,y1:3,xl:'tempo (ms)',title:'Aceleração no tempo (100 ms)',series:[{x:Array.from({length:m},(_,i)=>i*1000/fs),y:Array.from(c.x.slice(0,m)),w:1}]}}
+if(view==='s'){const kk=Math.round(5000/c.df);let mx=0;for(let k=1;k<kk;k++)mx=Math.max(mx,c.spec[k]);return{x0:0,x1:5000,y0:0,y1:mx*1.1,xl:'frequência (Hz)',title:'Espectro direto: 1X e a “montanha” da ressonância',marks:[{x:3000,t:'ressonância'}],series:[{x:Array.from({length:kk},(_,k)=>k*c.df),y:Array.from(c.spec.slice(0,kk)),c:'var(--acc)',w:1}]}}
+const kk=Math.round(500/c.df);let mx=0;for(let k=3;k<kk;k++)mx=Math.max(mx,c.envS[k]);
+const mk=def==='o'?[{x:108,t:'BPFO'},{x:216,t:'2×'},{x:324,t:'3×'}]:[{x:30,t:'fr'},{x:162,t:'BPFI'},{x:324,t:'2×'}];
+return{x0:0,x1:500,y0:0,y1:mx*1.15,xl:'frequência (Hz)',title:'Espectro do envelope (banda 2–4 kHz)',marks:mk,series:[{x:Array.from({length:kk},(_,k)=>k*c.df),y:Array.from(c.envS.slice(0,kk)),c:'var(--acc)',w:1.4}]}});
+const msg=document.getElementById('eMsg');
+const txt={t:'No tempo, os choques aparecem como rajadas amortecidas sobre a senoide de 30 Hz.',s:'No espectro direto, 1X domina embaixo e os choques viram uma faixa larga em torno de 3 kHz, sem indicar a taxa de choques.',e:{o:'O envelope revela a taxa de choques: 108 Hz (BPFO) e harmônicos, com amplitude constante.',i:'Pista interna: 162 Hz (BPFI) com bandas laterais a ±30 Hz e pico em fr, porque o defeito passa pela zona de carga uma vez por volta.'}};
+const upd=()=>{msg.textContent=view==='e'?txt.e[def]:txt[view];draw(o)};
+const seg=(id,cb)=>{const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})};
+seg('eD',v=>{def=v;upd()});seg('eV',v=>{view=v;upd()});upd();
+window.__seg=seg}
+
+/* ---------- experimento: ordens ---------- */
+{const r=document.getElementById('oR'),rv=document.getElementById('oRv');let u='hz';
+const lines=[{o:1,a:1,l:'1X'},{o:2,a:.4,l:'2X'},{o:22,a:.22},{o:23,a:.7,l:'GMF'},{o:24,a:.22}];
+const o=chart('oSvg',()=>{const fr=+r.value/60;const xs=lines.map(l=>u==='hz'?l.o*fr:l.o);
+return{x0:0,x1:u==='hz'?2000:30,y0:0,y1:1.25,xl:u==='hz'?'frequência (Hz)':'ordem (× rotação)',series:[{x:xs,y:lines.map(l=>l.a),stem:1,w:3,c:'var(--acc)',lab:lines.map(l=>l.l||'')}]}});
+const upd=()=>{rv.textContent=(+r.value).toLocaleString('pt-BR')+' rpm · '+(r.value/60).toLocaleString('pt-BR',{maximumFractionDigits:1})+' Hz';draw(o)};
+r.addEventListener('input',upd);window.__seg('oU',v=>{u=v;upd()});upd()}
+
+/* ---------- espectros do desafio ---------- */
+{const sp={A:{x:[30,60,90],y:[1,.12,.06],x1:200},B:{x:[30,60,90,120],y:[.45,1,.35,.1],x1:200},
+C:{x:[30,630,660,690,720,750],y:[.3,.18,.42,1,.42,.18],x1:900},D:{x:[30,108,216,324,432],y:[.12,1,.62,.38,.2],x1:500}};
+Object.keys(sp).forEach(k=>{const d=sp[k];chart('dS'+k,()=>({x0:0,x1:d.x1,y0:0,y1:1.15,xl:'Hz',series:[{x:d.x,y:d.y,stem:1,w:3,c:k==='D'?'var(--acc)':'var(--trace)'}]}))})}
+
+/* ---------- sinal do topo ---------- */
+{const cv=document.getElementById('hero'),ctx=cv.getContext('2d');const fs=6000,len=fs*2;const buf=new Float32Array(len);seed=3;
+for(let i=0;i<len;i++){const t=i/fs;buf[i]=0.45*Math.sin(2*Math.PI*30*t)+0.08*gauss()}
+const imp=[];for(let k=0;k/108<2;k++){const i0=Math.round(k/108*fs);imp.push(i0);for(let j=0;j<90&&i0+j<len;j++)buf[i0+j]+=0.9*Math.exp(-j/16)*Math.sin(2*Math.PI*j/4.3)}
+let off=0,last=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(ts){const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*devicePixelRatio){cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio}
+ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,W,H);
+const span=Math.round(fs*0.1);ctx.strokeStyle='#1d3270';ctx.lineWidth=1;for(let g=1;g<5;g++){ctx.beginPath();ctx.moveTo(0,H*g/5);ctx.lineTo(W,H*g/5);ctx.stroke()}
+
+imp.forEach(i0=>{let p=(i0-off+len)%len;if(p<span){const x=p/span*W;ctx.strokeStyle='rgba(224,17,95,.45)';ctx.beginPath();ctx.moveTo(x,6);ctx.lineTo(x,H-6);ctx.stroke()}});
+ctx.strokeStyle='#9fc2ff';ctx.lineWidth=1.3;ctx.beginPath();for(let px=0;px<W;px++){const i=(off+Math.floor(px/W*span))%len;const y=H/2-buf[i]*H*0.36;px?ctx.lineTo(px,y):ctx.moveTo(px,y)}ctx.stroke();
+ctx.fillStyle='#8fa0cc';ctx.font='12px "Red Hat Text",sans-serif';ctx.fillText('100 ms',W-56,H-8);ctx.fillStyle='#ff6fa3';ctx.fillText('choques a cada 1/108 s',10,16);
+if(!reduce){off=(off+Math.round((ts-last||16)*fs/1000*0.08))%len;last=ts;requestAnimationFrame(paint)}}
+requestAnimationFrame(paint);new ResizeObserver(()=>{if(reduce)requestAnimationFrame(paint)}).observe(cv)}
+}
+</script>
+</body>
+</html>
